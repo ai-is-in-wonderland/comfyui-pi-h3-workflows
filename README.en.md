@@ -8,6 +8,11 @@ ComfyUI workflows for pi-H3 (MiniMax H3 sped up to run in 2 or 4 steps), used in
 
 The nodes keep their original ComfyUI names (English); the notes inside the workflow files (the "read first" boxes) are in Japanese. This page has the same information in English.
 
+## Video and article
+
+- YouTube (Japanese): https://youtu.be/MV8GNW9q0f0
+- note (Japanese article): https://note.com/modern_macaw478/n/n104806176b09
+
 ## Two workflows
 
 | Workflow | What it does |

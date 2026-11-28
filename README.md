@@ -6,6 +6,11 @@
 
 YouTube チャンネル **AI is in Wonderland** の動画で使った、pi-H3（MiniMax H3 を 2・4 ステップで速く動かす）の ComfyUI ワークフローです。音つきの動画を作ります。ワークフローは無料で使えます。
 
+## 解説の動画と記事
+
+- YouTube：[pi-H3｜MiniMax H3 が2ステップで倍速！ワークフロー配布＋解説、画質徹底検証【ComfyUI】](https://youtu.be/MV8GNW9q0f0)
+- note：[くわしい解説記事](https://note.com/modern_macaw478/n/n104806176b09)
+
 ## 2 種類のワークフロー
 
 | ワークフロー | できること |
