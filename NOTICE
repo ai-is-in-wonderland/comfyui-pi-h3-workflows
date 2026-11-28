@@ -1,0 +1,18 @@
+pi-H3 workflows for ComfyUI, V1 (2026-11-28)
+Copyright 2026 AI is in Wonderland
+
+This product includes a workflow derived from pi-H3-DWD.json
+(https://github.com/Lakonik/ComfyUI-piFlow/blob/main/workflows/pi-H3-DWD.json),
+Copyright 2025 Hansheng Chen (Lakonik), licensed under the Apache License 2.0
+(https://github.com/Lakonik/ComfyUI-piFlow/blob/main/LICENSE).
+
+Changes by AI is in Wonderland (2026-11-28):
+- re-arranged the nodes; no subgraph; 2 and 4 steps are switched by hand (4 settings)
+- the length is typed in seconds and converted to a valid frame count (core Math Expression node)
+- first / last frame by group bypass (ti2v); reference images to video (r2v)
+- Spark sparse attention added (settings from the author's pi-H3-DWD-Spark workflows), one file per GPU (SM86 / SM89 / SM120)
+- fixed seed, renamed the prompt and the output, removed the extra LoRA
+- Japanese notes inside the workflows
+
+The models are NOT included. They are under the MiniMax H3 Community License
+(https://huggingface.co/Lakonik/pi-H3/blob/main/LICENSE.md).

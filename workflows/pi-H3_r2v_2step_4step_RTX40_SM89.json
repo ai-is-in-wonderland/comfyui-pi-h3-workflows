@@ -1,0 +1,1659 @@
+{
+  "id": "2524cf4a-cf4e-5a4f-9647-5cec7d49r2v0",
+  "revision": 0,
+  "last_node_id": 61,
+  "last_link_id": 70,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -2180,
+        0
+      ],
+      "size": [
+        680,
+        1500
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "はじめに読む 1：入れる物",
+      "properties": {},
+      "widgets_values": [
+        "# pi-H3 Reference to Video\n\n参照画像（三面図など）を見せて、その人が出てくる音つきの動画を作ります。プロンプトでは、参照画像を <Picture 1>・<Picture 2> と呼びます。\n参照画像 2 は、使う時だけ、Reference 2 のグループごとバイパスを外します（グループの上の帯を選んで Ctrl＋B）。使わない時はバイパスのままにします。バイパスせずに画像を入れないとエラーになります。\n\n## 1. 必要なカスタムノード（2 つ）\n\n**ComfyUI-piFlow**（1.4.2 以上）：pi-H3 を動かす部品\n\nComfyUI **Manager** → Custom Nodes Manager → `piflow` を検索 → **ComfyUI-piFlow**（作者 Lakonik）→ Install\n\n[github.com/Lakonik/ComfyUI-piFlow](https://github.com/Lakonik/ComfyUI-piFlow)\n\n**ComfyUI-Spark-H3**：計算を間引いて速くする部品（Spark）\n\nManager で `Spark-H3` を検索 → Install（入れる時に GitHub からファイルを取るので、ネットにつながっている必要があります）。\n\n[github.com/zechengtang/Spark-H3](https://github.com/zechengtang/Spark-H3)\n\n入れ終わったら ComfyUI を再起動します。\n\nSpark-H3 を入れると、お使いの GPU に合った Spark のノードが自動で入ります（ノードの名前に SM86・SM89・SM120 が付きます）。NVIDIA の RTX 30・40・50 シリーズ（と同じ世代のプロ向けの RTX）専用です。ワークフローは、お使いの GPU に合うファイルを開いてください。\n\n## お使いの GPU とワークフロー\n\n| お使いの GPU | 開くワークフロー |\n|---|---|\n| RTX 30 シリーズ・RTX A6000 など | pi-H3_r2v_2step_4step_RTX30_SM86.json |\n| RTX 40 シリーズ・RTX 6000 Ada など | pi-H3_r2v_2step_4step_RTX40_SM89.json |\n| RTX 50 シリーズ・RTX PRO Blackwell など | pi-H3_r2v_2step_4step_RTX50_SM120.json |\n\nGPU の名前は、タスクマネージャー →「パフォーマンス」→「GPU」で確かめられます。\n表に無い GPU の時は、Spark のノードを選んで Ctrl＋B（バイパス）してください。遅くなりますが動きます。\n\nこのファイルは RTX 40 シリーズ・RTX 6000 Ada など（SM89） 用です。\n\nComfyUI は 0.45.0 以上が必要です。\n\n## 2. ダウンロードするモデル\n\n**models/diffusion_models**（21.0GB）\n\n[minimax_h3_fl2va_pruned_int8_convrot](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors)\n\n[minimax_h3_fl2va_pruned_fp8_scaled](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_fp8_scaled.safetensors)\n\n**models/text_encoders**（15.7GB）\n\n[qwen3vl_32b_minimax_h3_nvfp4_awq](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors)\n\n**models/vae**（2.8GB・0.6GB）\n\n[minimax_h3_video_vae_int8_convrot](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors)\n\n[minimax_h3_audio_vae_fp32](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)\n\n**models/loras**（2.2GB ずつ・使う方だけでよい）\n\n[pi_h3_2step_dwd_adapter_int8_convrot](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_2step_dwd_adapter_int8_convrot.safetensors)\n\n[pi_h3_4step_dwd_adapter_int8_convrot](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_4step_dwd_adapter_int8_convrot.safetensors)\n\nモデルは、RTX 30・40・50 シリーズのどれでも同じファイルで動きます。文章の読み取り（nvfp4）は RTX 50 シリーズで特に速くなります。int8_convrot のモデルは、CUDA 13.0 用の PyTorch（cu130）が必要です。使えない時は、上の fp8_scaled の版を使ってください（Load Diffusion Model で選び直す）。\n\n## 3. モデルを入れるフォルダ\n\nダウンロードしたファイルは、ComfyUI のフォルダの中の、次の場所に入れます。入れたら ComfyUI を再起動するか、画面で R キーを押して読み直します。\n\n```\nComfyUI/\n└─ models/\n   ├─ diffusion_models/\n   │   └─ minimax_h3_fl2va_pruned_int8_convrot.safetensors\n   ├─ text_encoders/\n   │   └─ qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n   ├─ vae/\n   │   ├─ minimax_h3_video_vae_int8_convrot.safetensors\n   │   └─ minimax_h3_audio_vae_fp32.safetensors\n   └─ loras/\n       ├─ pi_h3_2step_dwd_adapter_int8_convrot.safetensors\n       └─ pi_h3_4step_dwd_adapter_int8_convrot.safetensors\n```\n\nloras のアダプターは、使う方だけ入れれば動きます。2 ステップと 4 ステップを比べたい時は、両方入れます。"
+      ],
+      "widgets_values_named": {
+        "text": "# pi-H3 Reference to Video\n\n参照画像（三面図など）を見せて、その人が出てくる音つきの動画を作ります。プロンプトでは、参照画像を <Picture 1>・<Picture 2> と呼びます。\n参照画像 2 は、使う時だけ、Reference 2 のグループごとバイパスを外します（グループの上の帯を選んで Ctrl＋B）。使わない時はバイパスのままにします。バイパスせずに画像を入れないとエラーになります。\n\n## 1. 必要なカスタムノード（2 つ）\n\n**ComfyUI-piFlow**（1.4.2 以上）：pi-H3 を動かす部品\n\nComfyUI **Manager** → Custom Nodes Manager → `piflow` を検索 → **ComfyUI-piFlow**（作者 Lakonik）→ Install\n\n[github.com/Lakonik/ComfyUI-piFlow](https://github.com/Lakonik/ComfyUI-piFlow)\n\n**ComfyUI-Spark-H3**：計算を間引いて速くする部品（Spark）\n\nManager で `Spark-H3` を検索 → Install（入れる時に GitHub からファイルを取るので、ネットにつながっている必要があります）。\n\n[github.com/zechengtang/Spark-H3](https://github.com/zechengtang/Spark-H3)\n\n入れ終わったら ComfyUI を再起動します。\n\nSpark-H3 を入れると、お使いの GPU に合った Spark のノードが自動で入ります（ノードの名前に SM86・SM89・SM120 が付きます）。NVIDIA の RTX 30・40・50 シリーズ（と同じ世代のプロ向けの RTX）専用です。ワークフローは、お使いの GPU に合うファイルを開いてください。\n\n## お使いの GPU とワークフロー\n\n| お使いの GPU | 開くワークフロー |\n|---|---|\n| RTX 30 シリーズ・RTX A6000 など | pi-H3_r2v_2step_4step_RTX30_SM86.json |\n| RTX 40 シリーズ・RTX 6000 Ada など | pi-H3_r2v_2step_4step_RTX40_SM89.json |\n| RTX 50 シリーズ・RTX PRO Blackwell など | pi-H3_r2v_2step_4step_RTX50_SM120.json |\n\nGPU の名前は、タスクマネージャー →「パフォーマンス」→「GPU」で確かめられます。\n表に無い GPU の時は、Spark のノードを選んで Ctrl＋B（バイパス）してください。遅くなりますが動きます。\n\nこのファイルは RTX 40 シリーズ・RTX 6000 Ada など（SM89） 用です。\n\nComfyUI は 0.45.0 以上が必要です。\n\n## 2. ダウンロードするモデル\n\n**models/diffusion_models**（21.0GB）\n\n[minimax_h3_fl2va_pruned_int8_convrot](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors)\n\n[minimax_h3_fl2va_pruned_fp8_scaled](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_fp8_scaled.safetensors)\n\n**models/text_encoders**（15.7GB）\n\n[qwen3vl_32b_minimax_h3_nvfp4_awq](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors)\n\n**models/vae**（2.8GB・0.6GB）\n\n[minimax_h3_video_vae_int8_convrot](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors)\n\n[minimax_h3_audio_vae_fp32](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)\n\n**models/loras**（2.2GB ずつ・使う方だけでよい）\n\n[pi_h3_2step_dwd_adapter_int8_convrot](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_2step_dwd_adapter_int8_convrot.safetensors)\n\n[pi_h3_4step_dwd_adapter_int8_convrot](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_4step_dwd_adapter_int8_convrot.safetensors)\n\nモデルは、RTX 30・40・50 シリーズのどれでも同じファイルで動きます。文章の読み取り（nvfp4）は RTX 50 シリーズで特に速くなります。int8_convrot のモデルは、CUDA 13.0 用の PyTorch（cu130）が必要です。使えない時は、上の fp8_scaled の版を使ってください（Load Diffusion Model で選び直す）。\n\n## 3. モデルを入れるフォルダ\n\nダウンロードしたファイルは、ComfyUI のフォルダの中の、次の場所に入れます。入れたら ComfyUI を再起動するか、画面で R キーを押して読み直します。\n\n```\nComfyUI/\n└─ models/\n   ├─ diffusion_models/\n   │   └─ minimax_h3_fl2va_pruned_int8_convrot.safetensors\n   ├─ text_encoders/\n   │   └─ qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n   ├─ vae/\n   │   ├─ minimax_h3_video_vae_int8_convrot.safetensors\n   │   └─ minimax_h3_audio_vae_fp32.safetensors\n   └─ loras/\n       ├─ pi_h3_2step_dwd_adapter_int8_convrot.safetensors\n       └─ pi_h3_4step_dwd_adapter_int8_convrot.safetensors\n```\n\nloras のアダプターは、使う方だけ入れれば動きます。2 ステップと 4 ステップを比べたい時は、両方入れます。"
+      },
+      "color": "#2d2f3a",
+      "bgcolor": "#1c1e27"
+    },
+    {
+      "id": 4,
+      "type": "UNETLoader",
+      "pos": [
+        -1349.979944215817,
+        54.92169416690708
+      ],
+      "size": [
+        640,
+        82
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 5,
+      "type": "CLIPLoader",
+      "pos": [
+        -1349.979944215817,
+        244.9216941669073
+      ],
+      "size": [
+        640,
+        106
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      }
+    },
+    {
+      "id": 6,
+      "type": "VAELoader",
+      "pos": [
+        -1349.979944215817,
+        464.92169416690695
+      ],
+      "size": [
+        640,
+        58
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "minimax_h3_video_vae_int8_convrot.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+      }
+    },
+    {
+      "id": 7,
+      "type": "VAELoader",
+      "pos": [
+        -1349.979944215817,
+        654.9216941669075
+      ],
+      "size": [
+        640,
+        58
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+      }
+    },
+    {
+      "id": 9,
+      "type": "ResolutionSelector",
+      "pos": [
+        328.14443365457174,
+        374.3365480578851
+      ],
+      "size": [
+        340,
+        170
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            59
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            60
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResolutionSelector",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "16:9 (Widescreen)",
+        0.6,
+        32
+      ],
+      "widgets_values_named": {
+        "aspect_ratio": "16:9 (Widescreen)",
+        "megapixels": 0.6,
+        "multiple": 32
+      },
+      "color": "#8a5a00",
+      "bgcolor": "#5c3d05"
+    },
+    {
+      "id": 14,
+      "type": "Load LakonLab Adapter",
+      "pos": [
+        1804.742284850893,
+        50.22612545128625
+      ],
+      "size": [
+        470,
+        82
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Load LakonLab Adapter",
+        "cnr_id": "comfyui-piflow",
+        "ver": "1.4.2"
+      },
+      "widgets_values": [
+        "pi_h3_2step_dwd_adapter_int8_convrot.safetensors",
+        1
+      ],
+      "widgets_values_named": {
+        "adapter_name": "pi_h3_2step_dwd_adapter_int8_convrot.safetensors",
+        "adapter_strength": 1
+      },
+      "color": "#8a5a00",
+      "bgcolor": "#5c3d05"
+    },
+    {
+      "id": 15,
+      "type": "MiniMaxH3SigmaShift",
+      "pos": [
+        1818.557856045569,
+        188.7788173735771
+      ],
+      "size": [
+        255,
+        82
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3SigmaShift",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        12,
+        3
+      ],
+      "widgets_values_named": {
+        "shift_video": 12,
+        "shift_audio": 3
+      }
+    },
+    {
+      "id": 16,
+      "type": "MiniMaxH3SparkAttentionSM89",
+      "pos": [
+        1825.2421584886786,
+        359.5346551176187
+      ],
+      "size": [
+        300,
+        442
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            16,
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3SparkAttentionSM89",
+        "cnr_id": "comfyui-spark-h3",
+        "ver": "0.2.0"
+      },
+      "widgets_values": [
+        "speed",
+        2,
+        "warmup_ratio",
+        0,
+        4,
+        "topk_ratio",
+        0.2,
+        228,
+        0,
+        12288,
+        true,
+        "inherit",
+        "query",
+        "q_reuse_k",
+        "target-video",
+        16384,
+        "none"
+      ],
+      "widgets_values_named": {
+        "mode": "speed",
+        "steps": 2,
+        "warmup_mode": "warmup_ratio",
+        "warmup_ratio": 0,
+        "warmup_steps": 4,
+        "topk_mode": "topk_ratio",
+        "topk_ratio": 0.2,
+        "topk_blocks": 228,
+        "dense_layers": 0,
+        "min_tokens": 12288,
+        "strict": true,
+        "dense_backend": "inherit",
+        "tail_granularity": "query",
+        "reblock_layout": "q_reuse_k",
+        "sparse_scope": "target-video",
+        "producer_chunk": 16384,
+        "chunk_path": "none"
+      },
+      "color": "#8a5a00",
+      "bgcolor": "#5c3d05"
+    },
+    {
+      "id": 17,
+      "type": "RandomNoise",
+      "pos": [
+        2310.928394193216,
+        29.699800722057983
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "noise_seed": 42,
+        "control_after_generate": "fixed"
+      },
+      "color": "#8a5a00",
+      "bgcolor": "#5c3d05"
+    },
+    {
+      "id": 18,
+      "type": "BasicGuider",
+      "pos": [
+        2309.2885500688417,
+        168.4579428352849
+      ],
+      "size": [
+        270,
+        46
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 16
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 70
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            28
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider",
+        "cnr_id": "comfy-core"
+      }
+    },
+    {
+      "id": 19,
+      "type": "KSamplerSelect",
+      "pos": [
+        2316.3568437083836,
+        273.86571376336934
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "euler"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "euler"
+      }
+    },
+    {
+      "id": 20,
+      "type": "pi-Flow Scheduler",
+      "pos": [
+        2320.0040832263885,
+        414.4703160164664
+      ],
+      "size": [
+        270,
+        130
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "pi-Flow Scheduler",
+        "cnr_id": "comfyui-piflow",
+        "ver": "1.4.2"
+      },
+      "widgets_values": [
+        2,
+        0,
+        0.93,
+        0.6
+      ],
+      "widgets_values_named": {
+        "steps": 2,
+        "min_raw_t": 0,
+        "max_raw_t": 0.93,
+        "final_step_size_scale": 0.6
+      },
+      "color": "#8a5a00",
+      "bgcolor": "#5c3d05"
+    },
+    {
+      "id": 21,
+      "type": "MarkdownNote",
+      "pos": [
+        2202.955811915376,
+        654.909772665127
+      ],
+      "size": [
+        460.62633342785216,
+        251.5180476325503
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "2 ステップと 4 ステップの変え方",
+      "properties": {},
+      "widgets_values": [
+        "4 か所を、必ずセットで変えます。\n\n| | 2 ステップ | 4 ステップ |\n|---|---|---|\n| adapter_name | pi_h3_**2step**… | pi_h3_**4step**… |\n| steps（pi-Flow Scheduler） | 2 | 4 |\n| max_raw_t | 0.93 | 0.96 |\n| steps（Spark Attention） | 2 | 4 |\n\n"
+      ],
+      "widgets_values_named": {
+        "text": "4 か所を、必ずセットで変えます。\n\n| | 2 ステップ | 4 ステップ |\n|---|---|---|\n| adapter_name | pi_h3_**2step**… | pi_h3_**4step**… |\n| steps（pi-Flow Scheduler） | 2 | 4 |\n| max_raw_t | 0.93 | 0.96 |\n| steps（Spark Attention） | 2 | 4 |\n\n"
+      },
+      "color": "#2d2f3a",
+      "bgcolor": "#1c1e27"
+    },
+    {
+      "id": 23,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        2655.6347685510377,
+        47.257442122678846
+      ],
+      "size": [
+        250,
+        420
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 27
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 28
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 29
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 30
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 69
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            31,
+            32
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced",
+        "cnr_id": "comfy-core"
+      }
+    },
+    {
+      "id": 24,
+      "type": "DWD Decode",
+      "pos": [
+        3131.8062659689876,
+        56.42585134955971
+      ],
+      "size": [
+        220,
+        26
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 31
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DWD Decode",
+        "cnr_id": "comfyui-piflow",
+        "ver": "1.4.2"
+      }
+    },
+    {
+      "id": 25,
+      "type": "VAEDecodeAudio",
+      "pos": [
+        3117.669678689906,
+        177.839510077468
+      ],
+      "size": [
+        220,
+        46
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 32
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 46
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio",
+        "cnr_id": "comfy-core"
+      }
+    },
+    {
+      "id": 26,
+      "type": "CreateVideo",
+      "pos": [
+        3096.455980740802,
+        322.19369219631665
+      ],
+      "size": [
+        270,
+        174
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 33
+        },
+        {
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": 34
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            35
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        24,
+        "auto",
+        "sRGB",
+        "auto",
+        "none"
+      ],
+      "widgets_values_named": {
+        "fps": 24,
+        "bit_depth": "auto",
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "codec": "none"
+      }
+    },
+    {
+      "id": 27,
+      "type": "SaveVideo",
+      "pos": [
+        3413.6286632849865,
+        59.25316880537618
+      ],
+      "size": [
+        660,
+        740
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 35
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "video/pi-H3_r2v",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/pi-H3_r2v",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 28,
+      "type": "Reroute",
+      "pos": [
+        -566.7111215544475,
+        133.13158118230723
+      ],
+      "size": [
+        75,
+        26
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "",
+          "type": "*",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "CLIP",
+          "links": [
+            56
+          ]
+        }
+      ],
+      "properties": {
+        "showOutputText": false,
+        "horizontal": false
+      }
+    },
+    {
+      "id": 29,
+      "type": "Reroute",
+      "pos": [
+        -573.5532297975234,
+        195.36843297230436
+      ],
+      "size": [
+        75,
+        26
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "",
+          "type": "*",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "VAE",
+          "links": [
+            57
+          ]
+        }
+      ],
+      "properties": {
+        "showOutputText": false,
+        "horizontal": false
+      }
+    },
+    {
+      "id": 34,
+      "type": "Reroute",
+      "pos": [
+        -566.7111215544475,
+        243.1576369739189
+      ],
+      "size": [
+        75,
+        26
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "",
+          "type": "*",
+          "link": 24
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "VAE",
+          "links": [
+            46,
+            58
+          ]
+        }
+      ],
+      "properties": {
+        "showOutputText": false,
+        "horizontal": false
+      }
+    },
+    {
+      "id": 41,
+      "type": "ComfyMathExpression",
+      "pos": [
+        303.0598864122538,
+        154.19553547315618
+      ],
+      "size": [
+        420,
+        150
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 48
+        },
+        {
+          "label": "b",
+          "name": "values.b",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            51,
+            61
+          ]
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "17*max(0, round((a*24-5)/17))+5"
+      ],
+      "widgets_values_named": {
+        "expression": "17*max(0, round((a*24-5)/17))+5"
+      }
+    },
+    {
+      "id": 42,
+      "type": "PrimitiveFloat",
+      "pos": [
+        288.63617709699867,
+        33.79178682394132
+      ],
+      "size": [
+        300,
+        60
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            48
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        6
+      ],
+      "widgets_values_named": {
+        "value": 6
+      },
+      "color": "#8a5a00",
+      "bgcolor": "#5c3d05"
+    },
+    {
+      "id": 44,
+      "type": "MarkdownNote",
+      "pos": [
+        321.01918857599344,
+        599.7905743148442
+      ],
+      "size": [
+        455.24589632354673,
+        325.7678408467566
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "| megapixels | 1:1 | 3:2 | 16:9 |\n|---|---|---|---|\n| 0.4 | 640×640 | 800×544 | 864×480 |\n| 0.6 | 800×800 | 960×640 | 1056×608 |\n| 0.8 | 928×928 | 1120×736 | 1216×672 |\n| 1.0 | 1024×1024 | 1248×832 | 1376×768 |\n| 1.2 | 1120×1120 | 1376×928 | 1504×832 |\n| 1.4 | 1216×1216 | 1472×992 | 1600×896 |\n| 1.6 | 1280×1280 | 1600×1056 | 1728×960 |"
+      ],
+      "widgets_values_named": {
+        "text": "| megapixels | 1:1 | 3:2 | 16:9 |\n|---|---|---|---|\n| 0.4 | 640×640 | 800×544 | 864×480 |\n| 0.6 | 800×800 | 960×640 | 1056×608 |\n| 0.8 | 928×928 | 1120×736 | 1216×672 |\n| 1.0 | 1024×1024 | 1248×832 | 1376×768 |\n| 1.2 | 1120×1120 | 1376×928 | 1504×832 |\n| 1.4 | 1216×1216 | 1472×992 | 1600×896 |\n| 1.6 | 1280×1280 | 1600×1056 | 1728×960 |"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 45,
+      "type": "PreviewAny",
+      "pos": [
+        639.4592742651963,
+        35.50991262034668
+      ],
+      "size": [
+        210,
+        122
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 51
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 46,
+      "type": "MarkdownNote",
+      "pos": [
+        -1421.9630031262936,
+        1226.2687273745094
+      ],
+      "size": [
+        757.1581635254604,
+        274.50009342043427
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## クレジット\n\n元：[pi-H3-DWD.json](https://github.com/Lakonik/ComfyUI-piFlow/blob/main/workflows/pi-H3-DWD.json)（Lakonik・[Apache License 2.0](https://github.com/Lakonik/ComfyUI-piFlow/blob/main/LICENSE)）\n\n変更：AI is in Wonderland、2026-11-28。並べ直し、サブグラフをやめて 2 と 4 ステップを手で変える形にし、長さを秒数で入れられるようにし、参照画像から作る形に組み替え、Spark（作者の [pi-H3-DWD-Spark](https://github.com/Lakonik/ComfyUI-piFlow/tree/main/workflows) の設定）を入れ、シードを固定に、プロンプトと書き出しの名前を変え、追加の LoRA を外しました。\n\n## モデルのライセンス\n\nモデルは [MiniMax H3 Community License](https://huggingface.co/Lakonik/pi-H3/blob/main/LICENSE.md)。**EU・英国・韓国・米国は使える国に入っていません。** 商用の製品やサービスは画面に「MiniMax H3」の表示が要り、年の売上が 2,000 万ドルを超える場合は許可が要ります。くわしくはリンク先を読んでください。モデルはこのファイルに入っていません。"
+      ],
+      "widgets_values_named": {
+        "text": "## クレジット\n\n元：[pi-H3-DWD.json](https://github.com/Lakonik/ComfyUI-piFlow/blob/main/workflows/pi-H3-DWD.json)（Lakonik・[Apache License 2.0](https://github.com/Lakonik/ComfyUI-piFlow/blob/main/LICENSE)）\n\n変更：AI is in Wonderland、2026-11-28。並べ直し、サブグラフをやめて 2 と 4 ステップを手で変える形にし、長さを秒数で入れられるようにし、参照画像から作る形に組み替え、Spark（作者の [pi-H3-DWD-Spark](https://github.com/Lakonik/ComfyUI-piFlow/tree/main/workflows) の設定）を入れ、シードを固定に、プロンプトと書き出しの名前を変え、追加の LoRA を外しました。\n\n## モデルのライセンス\n\nモデルは [MiniMax H3 Community License](https://huggingface.co/Lakonik/pi-H3/blob/main/LICENSE.md)。**EU・英国・韓国・米国は使える国に入っていません。** 商用の製品やサービスは画面に「MiniMax H3」の表示が要り、年の売上が 2,000 万ドルを超える場合は許可が要ります。くわしくはリンク先を読んでください。モデルはこのファイルに入っていません。"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 57,
+      "type": "LoadImage",
+      "pos": [
+        -542.2167676965923,
+        22.37710845667216
+      ],
+      "size": [
+        340,
+        360
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            62
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "color": "#8a5a00",
+      "bgcolor": "#5c3d05"
+    },
+    {
+      "id": 58,
+      "type": "LoadImage",
+      "pos": [
+        -545.2137706279741,
+        536.4858325845157
+      ],
+      "size": [
+        340,
+        340
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            63
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 59,
+      "type": "MiniMaxH3ReferenceToVideo",
+      "pos": [
+        1021.9113215126702,
+        180.11847069387335
+      ],
+      "size": [
+        640,
+        640
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 56
+        },
+        {
+          "name": "vae",
+          "shape": 7,
+          "type": "VAE",
+          "link": 57
+        },
+        {
+          "name": "audio_vae",
+          "shape": 7,
+          "type": "VAE",
+          "link": 58
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 59
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 60
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 61
+        },
+        {
+          "label": "ref_image_0",
+          "name": "ref_images.ref_image_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 62
+        },
+        {
+          "label": "ref_image_1",
+          "name": "ref_images.ref_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 63
+        },
+        {
+          "label": "ref_image_2",
+          "name": "ref_images.ref_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            70
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            69
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ReferenceToVideo",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "subject_definitions:\n<Subject 1> is the girl in <Picture 1>. She has a bright, lively, clear young female Japanese voice.\n\nsummary:\n[reference to video] A 2D Japanese anime style shot with crisp black linework and bright cel shading. <Subject 1> walks into a sunny cafe, turns to the viewer, waves and speaks one short line.\n\nretention_analysis:\n<Picture 1>: attribute_transfer - face, hair, hair clips, outfit and colours of <Subject 1>; the plain grey background, the separate face close-up and the standing turnaround poses are replaced by the cafe and her movement below.\n\ndetailed_description:\n[Shot 1]: A medium-wide shot at eye level. The camera trucks to the right with small amplitude at slow speed, following <Subject 1> as she walks in from the left past wooden tables and a window full of afternoon light; she stops at the center, turns to face the viewer and waves with her right hand.\n[Shot 1] at 00:02.5: <Subject 1> (S1) says: <d>[Japanese] こんにちは、今日もよろしくね！</d> Her lips move clearly with every syllable.\n[Shot 1] at 00:04.5: <Subject 1> smiles and lowers her hand.\n\noverall_soundscape:\nA quiet cafe, soft footsteps on the wooden floor, <Subject 1>'s voice close and clear. No other voices. No background music.\n\nnon_diegetic_music:\nN/A",
+        1344,
+        768,
+        141,
+        "match"
+      ],
+      "color": "#8a5a00",
+      "bgcolor": "#5c3d05"
+    }
+  ],
+  "links": [
+    [
+      1,
+      4,
+      0,
+      14,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      5,
+      0,
+      28,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      6,
+      0,
+      29,
+      0,
+      "VAE"
+    ],
+    [
+      14,
+      14,
+      0,
+      15,
+      0,
+      "MODEL"
+    ],
+    [
+      15,
+      15,
+      0,
+      16,
+      0,
+      "MODEL"
+    ],
+    [
+      16,
+      16,
+      0,
+      18,
+      0,
+      "MODEL"
+    ],
+    [
+      17,
+      16,
+      0,
+      20,
+      0,
+      "MODEL"
+    ],
+    [
+      24,
+      7,
+      0,
+      34,
+      0,
+      "VAE"
+    ],
+    [
+      27,
+      17,
+      0,
+      23,
+      0,
+      "NOISE"
+    ],
+    [
+      28,
+      18,
+      0,
+      23,
+      1,
+      "GUIDER"
+    ],
+    [
+      29,
+      19,
+      0,
+      23,
+      2,
+      "SAMPLER"
+    ],
+    [
+      30,
+      20,
+      0,
+      23,
+      3,
+      "SIGMAS"
+    ],
+    [
+      31,
+      23,
+      0,
+      24,
+      0,
+      "LATENT"
+    ],
+    [
+      32,
+      23,
+      0,
+      25,
+      0,
+      "LATENT"
+    ],
+    [
+      33,
+      24,
+      0,
+      26,
+      0,
+      "IMAGE"
+    ],
+    [
+      34,
+      25,
+      0,
+      26,
+      1,
+      "AUDIO"
+    ],
+    [
+      46,
+      34,
+      0,
+      25,
+      1,
+      "VAE"
+    ],
+    [
+      35,
+      26,
+      0,
+      27,
+      0,
+      "VIDEO"
+    ],
+    [
+      48,
+      42,
+      0,
+      41,
+      0,
+      "FLOAT"
+    ],
+    [
+      51,
+      41,
+      1,
+      45,
+      0,
+      "INT"
+    ],
+    [
+      56,
+      28,
+      0,
+      59,
+      0,
+      "CLIP"
+    ],
+    [
+      57,
+      29,
+      0,
+      59,
+      1,
+      "VAE"
+    ],
+    [
+      58,
+      34,
+      0,
+      59,
+      2,
+      "VAE"
+    ],
+    [
+      59,
+      9,
+      0,
+      59,
+      3,
+      "INT"
+    ],
+    [
+      60,
+      9,
+      1,
+      59,
+      4,
+      "INT"
+    ],
+    [
+      61,
+      41,
+      1,
+      59,
+      5,
+      "INT"
+    ],
+    [
+      62,
+      57,
+      0,
+      59,
+      6,
+      "IMAGE"
+    ],
+    [
+      63,
+      58,
+      0,
+      59,
+      7,
+      "IMAGE"
+    ],
+    [
+      69,
+      59,
+      1,
+      23,
+      4,
+      "LATENT"
+    ],
+    [
+      70,
+      59,
+      0,
+      18,
+      1,
+      "CONDITIONING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Model",
+      "bounding": [
+        -1389.979944215817,
+        -55.078305833092834,
+        720,
+        900
+      ],
+      "color": "#8fb0f0",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Reference 1 (required)",
+      "bounding": [
+        -567.2167676965923,
+        -57.62289154332784,
+        747.4044799904352,
+        470.8011765831644
+      ],
+      "color": "#c79be6",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Prompt",
+      "bounding": [
+        981.9113215126702,
+        -39.881529306126666,
+        720,
+        900
+      ],
+      "color": "#f08fb8",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Generation",
+      "bounding": [
+        1764.742284850893,
+        -59.77387454871378,
+        1226.5677971988573,
+        1007.5794291938204
+      ],
+      "color": "#f0b060",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Output",
+      "bounding": [
+        3046.8153566548217,
+        -43.07682112512003,
+        1071.3004527927842,
+        891.5180476325504
+      ],
+      "color": "#e88a8a",
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Reference 2 (un-bypass to use)",
+      "bounding": [
+        -570.2137706279741,
+        456.48583258451566,
+        753.1175305519819,
+        441.93216239588054
+      ],
+      "color": "#c79be6",
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "Length (seconds → frames)",
+      "bounding": [
+        277.6321871836874,
+        -41.06763598366457,
+        603.501436820749,
+        238.42534939988798
+      ],
+      "color": "#b58b2a",
+      "flags": {}
+    },
+    {
+      "id": 9,
+      "title": "Size",
+      "bounding": [
+        285.0993303528078,
+        272.3874418637472,
+        609.5416150218118,
+        663.4225687810407
+      ],
+      "color": "#b58b2a",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1.378491895907173,
+      "offset": [
+        2144.3272390131397,
+        -239.276294153131
+      ]
+    },
+    "frontendVersion": "1.59.1",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4,
+  "seed_widgets": {
+    "17": 0
+  }
+}
